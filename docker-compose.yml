@@ -1,0 +1,23 @@
+# PostgreSQL only. The API runs locally from your virtualenv (see README).
+services:
+  db:
+    image: postgres:16
+    container_name: aegix-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-aegix}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-aegix_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-aegix}
+    ports:
+      - "5433:5432"
+    volumes:
+      - aegix_pgdata:/var/lib/postgresql/data
+      # creates the extra "aegix_test" database used by pytest (first start only)
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-aegix} -d ${POSTGRES_DB:-aegix}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  aegix_pgdata:
